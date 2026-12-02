@@ -6,9 +6,7 @@ pos abaixo:
 • Livro: ISBN, T ́ıtulo, Localiza ̧c ̃ao e Editora.*/
 
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#define tam 2
+#define tam 1000
 
 struct Editora{
     int codigo;
@@ -55,8 +53,67 @@ void imprimir(struct Livro *livros, int qtd){
     int i;
 
     for(i=0; i<qtd; i++){
-        printf("\nTítulo: %s \t\t\tNome da editora: %s", livros[i].titulo, livros[i].edit.nome);
+        printf("\nTítulo: %s \t\tNome da editora: %s", livros[i].titulo, livros[i].edit.nome);
     }
+}
+
+/*(e) (1,0 ponto) Criar uma fun ̧c ̃ao para pesquisar um determinado livro pelo seu ISBN.*/
+
+int pesquisar_por_isbn(struct Livro *livros, int qtd){
+    int i, isbn, encontrado=0;
+
+    printf("\nInforme o ISBN do livro desejado: ");
+    scanf("%d", &isbn);
+
+    for(i=0; i<qtd; i++){
+        if(livros[i].isbn == isbn){
+            printf("\nISBN: %d \tTítulo: %s", livros[i].isbn, livros[i].titulo);
+            printf("\nSeção: %d \tCorredor: %d \t Prateleira: %d", livros[i].local.secao, livros[i].local.corredor, livros[i].local.prateleira);
+            encontrado++;
+
+            return 1;
+        }
+    }
+
+    if(encontrado != 1){
+        return 0;
+    }
+}
+
+/*(f) (1,0 ponto) Criar uma funcao para calcular o numero de livros por editora.*/
+
+void contar(struct Livro *livros, int qtd, int pesq){
+    int i, contador=0;
+
+    for(i=0; i<qtd; i++){
+        if(pesq == livros[i].edit.codigo){
+            contador++;
+        }
+    }
+
+    printf("\nEditora código %d possui %d livros cadastrados.", pesq, contador);
+}
+
+/*(g) (1,0 ponto) Criar uma fun ̧c ̃ao para imprimir em arquivo o t ́ıtulo do livro e o nome
+da editora de todos os livros cadastrados.*/
+
+void salvar(struct Livro *livros, int qtd){
+    FILE *arq; //tem q ser um ponteiro
+    int i;
+
+    arq = fopen("acervo.txt", "w");
+
+    if(arq == NULL){
+        printf("\nO arquivo não pode ser aberto!");
+    }
+    else{
+        for (i=0; i<qtd; i++){
+            fprintf(arq, "%s\t\t%s\n", livros[i].titulo, livros[i].edit.nome);
+        }
+        printf("\nAcervo salvo com sucesso!");
+    }
+
+    fclose(arq);
 }
 
 /*(b) (2,0 pontos) Definir a fun ̧c ̃ao principal (main) com vari ́aveis locais e um menu para
@@ -72,9 +129,8 @@ Menu:
 Escolha uma op ̧c ̃ao:*/
 
 int main(){
-    int escolha, qtd=0;
-    struct Livro acervo[tam]; 
-    char titulo[50], nome_edit[30];
+    int escolha, qtd=0, encontrou, pesq;
+    struct Livro acervo[tam];
 
     do{
         printf("\n\n=========== MENU ===========");
@@ -82,7 +138,7 @@ int main(){
         printf("\n2 - Imprimir acervo");
         printf("\n3 - Pesquisar livro (ISBN)");
         printf("\n4 - Contar livros por editora");
-        printf("\n5 - Cadastrar livro");
+        printf("\n5 - Salvar em arquivo");
         printf("\n0 - Sair");
 
         printf("\n\nEscolha uma opção: ");
@@ -107,19 +163,29 @@ int main(){
             break;
 
         case 3:
-            printf("\n\nA fazer...");
+            encontrou = pesquisar_por_isbn(acervo, qtd);
+
+            if(encontrou == 0){
+                printf("\nO livro não foi encontrado!");
+            }
             break;
+
         case 4:
-            printf("\n\nA fazer...");
+            printf("Informe o código da editora: ");
+            scanf("%d", &pesq);
+            contar(acervo, qtd, pesq);
             break;
+
         case 5:
-            printf("\n\nA fazer...");
+            salvar(acervo, qtd);
             break;
+
         case 0:
-            printf("\n\nPrograma finalizado!");
+            printf("\nPrograma finalizado!");
             break;
+
         default:
-            printf("\n\nEscolha uma opção válida!!");
+            printf("\nEscolha uma opção válida!!");
             break;
         }
 
